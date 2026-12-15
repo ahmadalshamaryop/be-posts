@@ -1,0 +1,13 @@
+{
+  "categories": [
+    { "id": 1, "name": "CSS" },
+    { "id": 2, "name": "React" },
+    { "id": 3, "name": "Testing" },
+    { "id": 4, "name": "TypeScript" },
+    { "id": 5, "name": "Performance" },
+    { "id": 6, "name": "Career" },
+    { "id": 7, "name": "Entertainment" },
+    { "id": 8, "name": "JavaScript" },
+    { "id": 9, "name": "Python" }
+  ]
+}
