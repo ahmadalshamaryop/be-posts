@@ -1,24 +1,41 @@
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select,func
 from sqlalchemy.orm import Session
 
 from app.model.authorsModel import Authors
 from app.model.postsModel import Posts
-from app.schemas.authorSchema import AuthorCreate, AuthorUpdate
+from app.schemas.authorSchema import AuthorCreate, AuthorUpdate,AuthorRead
 
 
-def find_author_by_id(db: Session, author_id: int) -> Authors:
+def find_author_by_id(db: Session, author_id: int) -> AuthorRead:
     author = db.get(Authors, author_id)
 
     if author is None:
         raise HTTPException(status_code=404, detail="Author not found")
 
+    postsCount = db.scalar(
+            select(func.count()).select_from(Posts).where(Posts.author_id == author_id)
+        ) or 0
+    
+    author.postsCount = postsCount
+
     return author
 
 
 def get_all_authors(db: Session) -> list[Authors]:
-    return list(db.scalars(select(Authors).order_by(Authors.id)).all())
+    stmt = (
+        select(Authors, func.count(Posts.id).label("postsCount"))
+        .outerjoin(Posts, Posts.author_id == Authors.id)
+        .group_by(Authors.id)
+        .order_by(Authors.id)
+    )
 
+    authors = []
+    for author, posts_count in db.execute(stmt).all():
+        author.postsCount = posts_count
+        authors.append(author)
+
+    return authors
 
 def create_author(db: Session, author_data: AuthorCreate) -> Authors:
     author = Authors(**author_data.model_dump())

@@ -23,6 +23,7 @@ class AuthorUpdate(AuthorCreate):
 
 class AuthorRead(AuthorCreate):
     id: int
+    postsCount: int = 0
 
     model_config = ConfigDict(from_attributes=True, extra="forbid")
 
