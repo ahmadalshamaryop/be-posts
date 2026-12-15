@@ -1,59 +1,49 @@
-from fastapi import  APIRouter, Query, HTTPException
-from pathlib import Path
-import json
+from typing import Annotated
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from app.core.dependencies import get_db
+from app.schemas.categorySchema import (
+    CategoryCreate,
+    CategoryRead,
+ )
+from app.services.categoriesService import (
+    create_category,
+    delete_category,
+    find_category_by_id,
+    get_all_categories,
+ )
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
 
-from app.schemas.categorySchema import  CategoryRead, CategoryPage
-
-BASE_DIR = Path(__file__).resolve().parent
-POSTS_FILE = "app/data/categories.json"
-
-with open(POSTS_FILE, "r", encoding="utf-8") as file:
-    data = json.load(file)
-
-categories = data["categories"]
+@router.get("/", response_model=list[CategoryRead])
+def read_categories(
+    db: Annotated[Session, Depends(get_db)],
+) -> list[CategoryRead]:
+    return get_all_categories(db)
 
 
-# find category by ID
-def find_category_by_id(category_id: int):
-    return next(
-        (category for category in categories if category["id"] == category_id),
-        None
-    )
+@router.post("/", response_model=CategoryRead, status_code=201)
+def add_category(
+    category: CategoryCreate,
+    db: Annotated[Session, Depends(get_db)],
+) -> CategoryRead:
+    return create_category(db, category)
 
 
-#save categories to json file
-def save_categories_to_file():
-    with open(POSTS_FILE, "w", encoding="utf-8") as file:
-        json.dump(
-            {"categories": categories},
-            file,
-            ensure_ascii=False,
-            indent=4
-        )
-
-
-# get category by ID
 @router.get("/{category_id}", response_model=CategoryRead)
-def get_category(category_id: int):
-    category = find_category_by_id(category_id)
-
-    if category is None:
-        raise HTTPException(status_code=404, detail="Category not found")
-
-    return category
+def get_one_category(
+    category_id: int,
+    db: Annotated[Session, Depends(get_db)],
+) -> CategoryRead:
+    return find_category_by_id(db, category_id)
 
 
-# get all categories with filters and pagination
-@router.get("/", response_model=CategoryPage)
-def list_categories():
-
-    return ({ 
-        "categories": categories})
-    
-
-
-
-
+ 
+@router.delete("/{category_id}", status_code=204)
+def remove_category(
+    category_id: int,
+    db: Annotated[Session, Depends(get_db)],
+) -> None:
+    delete_category(db, category_id)

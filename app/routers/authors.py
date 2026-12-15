@@ -1,56 +1,54 @@
-from fastapi import  APIRouter, Query, HTTPException
-from pathlib import Path
-import json
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from app.core.dependencies import get_db
+from app.schemas.authorSchema import AuthorCreate, AuthorRead, AuthorUpdate
+from app.services.authorsService import (
+    create_author,
+    delete_author,
+    find_author_by_id,
+    get_all_authors,
+    update_author,
+)
 
 router = APIRouter(prefix="/authors", tags=["Authors"])
 
 
-from app.schemas.authorSchema import  AuthorRead, AuthorPage
-
-BASE_DIR = Path(__file__).resolve().parent
-POSTS_FILE = "app/data/authors.json"
-
-with open(POSTS_FILE, "r", encoding="utf-8") as file:
-    data = json.load(file)
-
-authors = data["authors"]
+@router.get("/", response_model=list[AuthorRead])
+def read_authors(db: Annotated[Session, Depends(get_db)]) -> list[AuthorRead]:
+    return get_all_authors(db)
 
 
-# find author by ID
-def find_author_by_id(author_id: int):
-    return next(
-        (author for author in authors if author["id"] == author_id),
-        None
-    )
+@router.post("/", response_model=AuthorRead, status_code=201)
+def add_author(
+    author: AuthorCreate,
+    db: Annotated[Session, Depends(get_db)],
+) -> AuthorRead:
+    return create_author(db, author)
 
 
-#save authors to json file
-def save_authors_to_file():
-    with open(POSTS_FILE, "w", encoding="utf-8") as file:
-        json.dump(
-            {"authors": authors},
-            file,
-            ensure_ascii=False,
-            indent=4
-        )
-
-
-# get author by ID
 @router.get("/{author_id}", response_model=AuthorRead)
-def get_author(author_id: int):
-    author = find_author_by_id(author_id)
-
-    if author is None:
-        raise HTTPException(status_code=404, detail="Author not found")
-
-    return author
+def get_one_author(
+    author_id: int,
+    db: Annotated[Session, Depends(get_db)],
+) -> AuthorRead:
+    return find_author_by_id(db, author_id)
 
 
-# get all authors with filters and pagination
-@router.get("/", response_model=AuthorPage)
-def list_authors():
+@router.patch("/{author_id}", response_model=AuthorRead)
+def edit_author(
+    author_id: int,
+    author: AuthorUpdate,
+    db: Annotated[Session, Depends(get_db)],
+) -> AuthorRead:
+    return update_author(db, author_id, author)
 
-    return ({"authors": authors})
-    
 
-
+@router.delete("/{author_id}", status_code=204)
+def remove_author(
+    author_id: int,
+    db: Annotated[Session, Depends(get_db)],
+) -> None:
+    delete_author(db, author_id)
