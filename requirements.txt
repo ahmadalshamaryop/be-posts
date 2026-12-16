@@ -6,3 +6,6 @@ pydantic-settings==2.8.1
 python-dotenv==1.0.1
 alembic==1.20.1
 psycopg2-binary
+pytest==8.3.5
+pytest-cov
+httpx

@@ -16,6 +16,19 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  test:
+    build: .
+    container_name: test_be_posts
+    restart: "no"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: pytest tests/ -v
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:16-alpine
