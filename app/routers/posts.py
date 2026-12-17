@@ -14,14 +14,15 @@ from app.services.postsService import (
 )
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
+DB = Annotated[Session, Depends(get_db)]
 
 
 @router.get("/", response_model=PostPage)
 def read_posts(
-    db: Annotated[Session, Depends(get_db)],
+    db: DB,
     q: str | None = Query(default=None, max_length=100),
     category: str | None = Query(default=None, min_length=1, max_length=100),
-    author_id: int | None = Query(default=None, ge=1),
+    user_id: int | None = Query(default=None, ge=1),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
 ) -> PostPage:
@@ -29,7 +30,7 @@ def read_posts(
         db,
         query=q,
         category=category,
-        author_id=author_id,
+        user_id=user_id,
         page=page,
         page_size=page_size,
     )
@@ -39,7 +40,7 @@ def read_posts(
 @router.post("/", response_model=PostRead, status_code=201)
 def add_post(
     post: PostCreate,
-    db: Annotated[Session, Depends(get_db)],
+    db: DB,
 ) -> PostRead:
     return create_post(db, post)
 
@@ -47,7 +48,7 @@ def add_post(
 @router.get("/{post_id}", response_model=PostRead)
 def get_one_post(
     post_id: int,
-    db: Annotated[Session, Depends(get_db)],
+    db: DB,
 ) -> PostRead:
     return find_post_by_id(db, post_id)
 
@@ -56,7 +57,7 @@ def get_one_post(
 def edit_post(
     post_id: int,
     post: PostUpdate,
-    db: Annotated[Session, Depends(get_db)],
+    db: DB,
 ) -> PostRead:
     return update_post(db, post_id, post)
 
@@ -64,6 +65,6 @@ def edit_post(
 @router.delete("/{post_id}", status_code=204)
 def remove_post(
     post_id: int,
-    db: Annotated[Session, Depends(get_db)],
+    db: DB,
 ) -> None:
     delete_post(db, post_id)
