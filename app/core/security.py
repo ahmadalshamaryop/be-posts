@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPBearer
 
 
 SECRET_KEY =settings.JWT_SECRET_KEY    
@@ -13,7 +13,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES =  settings.ACCESS_TOKEN_EXPIRE_MINUTES
 
 password_hash = PasswordHash.recommended()  
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = HTTPBearer()
 
 
 def hash_password(password: str) -> str:

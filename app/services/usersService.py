@@ -1,6 +1,5 @@
 from fastapi import HTTPException
-from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.enums import Role, UserStatus
@@ -49,21 +48,8 @@ def find_user_by_id(db: Session, user_id: int) -> Users:
     return user
 
 
-def get_all_users(db: Session, status: UserStatus | None = None) -> list[Users]:
-    stmt = (
-        select(Users, func.count(Posts.id))
-        .outerjoin(Posts, Posts.user_id == Users.id)
-        .group_by(Users.id)
-        .order_by(Users.id)
-    )
-    if status is not None:
-        stmt = stmt.where(Users.status == status)
-
-    users = []
-    for user, posts_count in db.execute(stmt).all():
-        user.postsCount = posts_count
-        users.append(user)
-    return users
+def get_all_users(db: Session) -> list[Users]:
+    return list(db.scalars(select(Users).order_by(Users.id)).all())
 
 
 def create_user(

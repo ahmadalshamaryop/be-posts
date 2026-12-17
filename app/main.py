@@ -1,15 +1,27 @@
 
   
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from app.core.database import SessionLocal, engine, Base
 from fastapi.middleware.cors import CORSMiddleware
+from app.core.seed import seed_database
 
 from app.routers import categories, posts, users, auth
-from app.services.usersService import create_user
-from app.core.dependencies import get_db
-from getpass import getpass
+   
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    
+    db = SessionLocal()
+    try:
+        seed_database(db)
+    finally:
+        db.close()
+        
+    yield  
 
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -30,13 +42,4 @@ app.include_router(posts.router, prefix="/api")
 def welcome() -> dict[str, str]:
     return {"message": "hello world"}
 
-
-# data = UserCreate(
-#     name="ahmad alshamary",
-#     username="kafkacs",
-#     password="Ahmadalshamary",
-# )
-
-# db = next(get_db())
-# create_user(db, data, role=Role.ADMIN, status=UserStatus.APPROVED)
-# print("Admin created")
+ 
