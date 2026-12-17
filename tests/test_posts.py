@@ -18,3 +18,25 @@ def test_get_post_by_id(client):
     "postsCount": 0
   }
 }
+
+def test_get_all_posts(client):
+    res = client.get("api/posts")
+
+    data = res.json()
+    dataLen = len(data)
+    assert res.status_code == 200
+    
+    assert dataLen >= 1
+
+
+
+def test_get_all_posts_for_author2(client):
+    res = client.get("api/posts/?author_id=2")
+
+    data = res.json()
+    dataLen = data["total"]
+
+    assert res.status_code == 200
+    assert dataLen == 4
+
+
