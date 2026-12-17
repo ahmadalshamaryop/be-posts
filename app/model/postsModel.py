@@ -29,5 +29,5 @@ class Posts(Base):
         index=True,
     )
 
-    user: Mapped["Users"] = relationship()
+    user: Mapped["Users"] = relationship(back_populates="posts")
     category_record: Mapped["Categories"] = relationship()

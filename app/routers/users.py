@@ -47,8 +47,8 @@ def edit_user(user_id: int, data: UserUpdate, db: DB):
 
 
 @router.get("/", response_model=list[UserRead], dependencies=[Depends(require_admin)])
-def read_users(db: DB, status: UserStatus | None = None):
-    return get_all_users(db, status)
+def read_users(db: DB):
+    return get_all_users(db)
 
 
 @router.post("/{user_id}/approve", response_model=UserRead, dependencies=[Depends(require_admin)])
