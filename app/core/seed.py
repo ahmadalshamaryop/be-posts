@@ -4,7 +4,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.model.authorsModel import Authors
+from app.model.usersModel import Authors
 from app.model.categoriesModel import Categories
 from app.model.postsModel import Posts
 

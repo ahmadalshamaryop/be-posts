@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from app.core.database import Base
 
 if TYPE_CHECKING:
-    from app.model.authorsModel import Authors
+    from app.model.usersModel import Users
     from app.model.categoriesModel import Categories
 
 
@@ -22,12 +22,12 @@ class Posts(Base):
     )
     body: Mapped[str] = mapped_column(Text, nullable=False)
     cover_image: Mapped[str | None] = mapped_column(String(300), nullable=True)
-    author_id: Mapped[int] = mapped_column(
+    user_id: Mapped[int] = mapped_column(
         Integer,
-        ForeignKey("authors.id"),
+        ForeignKey("users.id"),
         nullable=False,
         index=True,
     )
 
-    author: Mapped["Authors"] = relationship()
+    user: Mapped["Users"] = relationship()
     category_record: Mapped["Categories"] = relationship()

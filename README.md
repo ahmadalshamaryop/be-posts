@@ -6,15 +6,6 @@ empty. Existing data is left untouched.
 
 ## Run locally
 
-Create a `.env` file in the project root:
-
-```dotenv
-POSTGRES_USER=posts
-POSTGRES_PASSWORD=change-me
-POSTGRES_DB=posts
-DATABASE_URL=postgresql+psycopg://posts:change-me@localhost:5433/posts
-```
-
 Start PostgreSQL and the API:
 
 ```sh

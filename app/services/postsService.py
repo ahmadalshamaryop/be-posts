@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.model.authorsModel import Authors
+from app.model.usersModel import Users
 from app.model.categoriesModel import Categories
 from app.model.postsModel import Posts
 from app.schemas.postSchema import PostCreate, PostUpdate
@@ -12,15 +12,15 @@ from app.schemas.postSchema import PostCreate, PostUpdate
 #helpers
 def _post_query():
     return select(Posts).options(
-        selectinload(Posts.author),
+        selectinload(Posts.user),
         selectinload(Posts.category_record),
     )
 
-def _resolve_author(db: Session, author_id: int) -> Authors:
-    author = db.get(Authors, author_id)
-    if author is None:
-        raise HTTPException(status_code=404, detail="Author not found")
-    return author
+def _resolve_user(db: Session, user_id: int) -> Users:
+    user = db.get(Users, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
 
 
 def _resolve_category(db: Session, name: str) -> Categories:
@@ -44,7 +44,7 @@ def get_posts(
     *,
     query: str | None,
     category: str | None,
-    author_id: int | None,
+    user_id: int | None,
     page: int,
     page_size: int,
 ) -> tuple[list[Posts], int]:
@@ -53,8 +53,8 @@ def get_posts(
         filters.append(Posts.title.ilike(f"%{query}%"))
     if category:
         filters.append(func.lower(Posts.category) == category.lower())
-    if author_id is not None:
-        filters.append(Posts.author_id == author_id)
+    if user_id is not None:
+        filters.append(Posts.user_id == user_id)
 
     total = db.scalar(
         select(func.count()).select_from(Posts).where(*filters)
@@ -72,14 +72,14 @@ def get_posts(
 
 
 def create_post(db: Session, post_data: PostCreate) -> Posts:
-    author = _resolve_author(db, post_data.author_id)
+    user = _resolve_user(db, post_data.user_id)
     category = _resolve_category(db, post_data.category)
     post = Posts(
         title=post_data.title,
         category=category.name,
         body=post_data.body,
         cover_image=post_data.cover_image,
-        author_id=author.id,
+        user_id=user.id,
     )
     db.add(post)
     db.commit()
@@ -90,8 +90,8 @@ def update_post(db: Session, post_id: int, post_data: PostUpdate) -> Posts:
     post = find_post_by_id(db, post_id)
     updates = post_data.model_dump(exclude_unset=True)
 
-    if "author_id" in updates:
-        _resolve_author(db, updates["author_id"])
+    if "user_id" in updates:
+        _resolve_user(db, updates["user_id"])
     if "category" in updates:
         updates["category"] = _resolve_category(db, updates["category"]).name
 
