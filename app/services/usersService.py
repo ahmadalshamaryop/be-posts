@@ -21,6 +21,7 @@ def authenticate_user(db: Session, username: str, password: str) -> Users:
             detail="Wrong username or password",
         )
  
+
     if user.status == UserStatus.PENDING:
         raise HTTPException(status_code=403, detail="Account is waiting for admin approval")
     if user.status != UserStatus.APPROVED:
@@ -67,9 +68,9 @@ def create_user(
     )
 
     db.add(user)
-    db.flush()
+    db.commit()
     db.refresh(user)
-
+ 
     return user
 
 
@@ -83,7 +84,7 @@ def update_user(db: Session, user_id: int, data: UserSelfUpdate) -> Users:
     for field, value in values.items():
         setattr(user, field, value)
 
-    db.flush()
+    db.commit()
     db.refresh(user)
 
     return user
