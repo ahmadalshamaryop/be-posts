@@ -13,14 +13,19 @@ from app.schemas.userSchema import UserCreate, UserSelfUpdate
 #check user
 def authenticate_user(db: Session, username: str, password: str) -> Users:
     user = db.scalar(select(Users).where(Users.username == username.strip()))
-    valid = verify_password(password, user.password )
 
-    if user is None or not valid:
+    if user is None:
         raise HTTPException(
             status_code=401,
             detail="Wrong username or password",
         )
- 
+
+    valid = verify_password(password, user.password)
+    if not valid:
+        raise HTTPException(
+            status_code=401,
+            detail="Wrong username or password",
+        )
 
     if user.status == UserStatus.PENDING:
         raise HTTPException(status_code=403, detail="Account is waiting for admin approval")
@@ -49,8 +54,13 @@ def find_user_by_id(db: Session, user_id: int) -> Users:
     return user
 
 
-def get_all_users(db: Session) -> list[Users]:
-    return list(db.scalars(select(Users).order_by(Users.id)).all())
+def get_all_users(db: Session, *, role: Role | None = None) -> list[Users]:
+    stmt = select(Users).order_by(Users.id)
+
+    if role is not None:
+        stmt = stmt.where(Users.role == role)
+
+    return list(db.scalars(stmt).all())
 
 
 def create_user(

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException,Query
 from sqlalchemy.orm import Session
 
 from app.core.auth import AdminUser, CurrentUser, require_admin
@@ -47,9 +47,8 @@ def edit_user(user_id: int, data: UserUpdate, db: DB):
 
 
 @router.get("/", response_model=list[UserRead], dependencies=[Depends(require_admin)])
-def read_users(db: DB):
-    return get_all_users(db)
-
+def read_users(db: DB, role: Role | None = None):
+    return get_all_users(db, role=role)
 
 @router.post("/{user_id}/approve", response_model=UserRead, dependencies=[Depends(require_admin)])
 def approve_user(user_id: int, db: DB):
