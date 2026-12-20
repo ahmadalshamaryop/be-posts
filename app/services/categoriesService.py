@@ -29,13 +29,13 @@ def find_category_by_id(db: Session, category_id: int) -> Categories:
 
 
 def get_all_categories(db: Session) -> list[Categories]:
-    return list(db.scalars(select(Categories).order_by(Categories.id)).all())
+    return  list(db.scalars(select(Categories).order_by(Categories.id)).all())
 
 
 
 def create_category(db: Session, category_data: CategoryCreate) -> Categories:
     _ensure_name_is_available(db, category_data.name)
-    category = Categories(name=category_data.name)
+    category = Categories(name=category_data.name)  
     db.add(category)
     db.commit()
     db.refresh(category)

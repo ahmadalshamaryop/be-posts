@@ -51,6 +51,10 @@ class UserRead(BaseModel):
 class UserPage(BaseModel):
     users: list[UserRead]
 
+class LoginUser(BaseModel):
+    username:str;
+    password:str;    
+
 
 class Token(BaseModel):
     access_token: str
