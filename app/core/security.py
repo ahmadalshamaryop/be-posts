@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
+from pwdlib.hashers.argon2 import Argon2Hasher
 from fastapi.security import HTTPBearer
 
 
@@ -11,7 +12,7 @@ SECRET_KEY =settings.JWT_SECRET_KEY
 ALGORITHM  = settings.JWT_ALGORITHM 
 ACCESS_TOKEN_EXPIRE_MINUTES =  settings.ACCESS_TOKEN_EXPIRE_MINUTES 
 
-password_hash = PasswordHash.recommended()  
+password_hash = PasswordHash((Argon2Hasher(),))
 
 oauth2_scheme = HTTPBearer()
 

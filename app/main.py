@@ -1,18 +1,18 @@
 
   
-from fastapi import FastAPI
+from fastapi import FastAPI,Depends
 from contextlib import asynccontextmanager
-from app.core.database import SessionLocal, engine, Base
+from app.core.database import SessionLocal
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.seed import seed_database
-
+from app.core.rate_limiter import rate_limit_router
+  
 from app.routers import categories, posts, users, auth
    
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    
+     
     db = SessionLocal()
     try:
         seed_database(db)
@@ -22,6 +22,7 @@ async def lifespan(app: FastAPI):
     yield  
 
 app = FastAPI(lifespan=lifespan)
+ 
 
 app.add_middleware(
     CORSMiddleware,
@@ -31,10 +32,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth.router, prefix="/api")
-app.include_router(users.router, prefix="/api")
-app.include_router(categories.router, prefix="/api")
-app.include_router(posts.router, prefix="/api")
+app.include_router(auth.router, prefix="/api", dependencies=[Depends(rate_limit_router)] )
+app.include_router(users.router, prefix="/api", dependencies=[Depends(rate_limit_router)] )
+app.include_router(categories.router, prefix="/api",dependencies=[Depends(rate_limit_router)])
+app.include_router(posts.router, prefix="/api", dependencies=[Depends(rate_limit_router)])
 
 
 
