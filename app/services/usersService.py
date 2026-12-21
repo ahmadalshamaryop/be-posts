@@ -69,6 +69,9 @@ def create_user(
     role: Role = Role.USER,
     status: UserStatus = UserStatus.PENDING,
 ) -> Users:
+    if db.scalar(select(Users.id).where(Users.username == data.username).limit(1)):
+        raise HTTPException(status_code=409, detail="Username already exists")
+
     user = Users(
         name=data.name,
         username=data.username,

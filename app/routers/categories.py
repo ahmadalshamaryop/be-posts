@@ -35,7 +35,7 @@ def add_category(
     return create_category(db, category)
 
 
-@router.get("/{category_id}", response_model=CategoryRead, dependencies=[Depends(require_admin)])
+@router.get("/{category_id}", response_model=CategoryRead)
 def get_one_category(
     category_id: int,
     db: DB,
