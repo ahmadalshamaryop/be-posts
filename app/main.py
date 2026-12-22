@@ -39,8 +39,6 @@ app.include_router(posts.router, prefix="/api", dependencies=[Depends(rate_limit
 
 
 
-@app.get("/")
-def welcome() -> dict[str, str]:
-    return {"message": "hello world"}
-
- 
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}

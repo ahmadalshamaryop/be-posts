@@ -7,15 +7,24 @@ services:
       - "8000:8000"
     env_file:
       - .env
-    volumes:
-      - .:/app
     command: >
-      watchfiles --filter python
-      "sh -c 'alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000'"
-      /app
+      sh -c "alembic upgrade head &&
+      exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
     depends_on:
       db:
         condition: service_healthy
+
+    networks:
+      default:
+      devblog-network:
+        aliases:
+          - backend
+
   # test:
   #   build: .
   #   container_name: test_be_posts
@@ -29,7 +38,6 @@ services:
   #   depends_on:
   #     db:
   #       condition: service_healthy
-
   db:
     image: postgres:16-alpine
     container_name: fastapi_db
@@ -39,7 +47,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
+    security_opt: ["no-new-privileges:true"]
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -50,3 +59,7 @@ services:
 
 volumes:
   postgres_data:
+
+networks:
+  devblog-network:
+    external: true
